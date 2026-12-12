@@ -11,9 +11,9 @@ type AlbumModalProps = {
 export default function AlbumModal({ album, onClose }: AlbumModalProps) {
   const [detalii, setDetalii] = useState<{ an: string; gen: string } | null>(null);
 
+  // Nu mai resetăm `detalii` aici: page.tsx dă modalului key={album.id},
+  // deci la alt album React construiește un modal nou, cu stare curată.
   useEffect(() => {
-    setDetalii(null);
-
     let anulat = false;
     preiaDetaliiAlbum(album.id).then((rezultat) => {
       if (!anulat) setDetalii(rezultat);

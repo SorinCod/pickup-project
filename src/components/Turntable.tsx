@@ -15,12 +15,19 @@ export default function Turntable({ album, onDropAlbum }: TurntableProps) {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
 
+  // Când se schimbă albumul, oprim redarea și uităm preview-ul vechi.
+  // Facem asta în timpul randării (modelul recomandat de React),
+  // nu într-un useEffect, ca să evităm o randare în plus.
+  const [albumAnterior, setAlbumAnterior] = useState(album);
+  if (album !== albumAnterior) {
+    setAlbumAnterior(album);
+    setPlaying(false);
+    setPreviewUrl(null);
+  }
+
   const armAngle = playing ? -18 : 0;
 
   useEffect(() => {
-    setPlaying(false);
-    setPreviewUrl(null);
-
     if (!album) return;
 
     let anulat = false;
@@ -37,7 +44,8 @@ export default function Turntable({ album, onDropAlbum }: TurntableProps) {
     if (!audioRef.current) return;
 
     if (playing) {
-      audioRef.current.play();
+      // play() întoarce un Promise care poate fi respins (ex: sursa nu s-a încărcat).
+      audioRef.current.play().catch(() => setPlaying(false));
     } else {
       audioRef.current.pause();
     }

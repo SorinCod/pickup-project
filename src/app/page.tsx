@@ -35,7 +35,7 @@ export default function Home() {
       <Shelf onDeschide={setAlbumInModal} />
 
       {albumInModal && (
-        <AlbumModal album={albumInModal} onClose={() => setAlbumInModal(null)} />
+        <AlbumModal key={albumInModal.id} album={albumInModal} onClose={() => setAlbumInModal(null)} />
       )}
     </main>
   );

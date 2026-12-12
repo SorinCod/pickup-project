@@ -15,27 +15,32 @@ export default function Shelf({ onDeschide }: ShelfProps) {
   const [seIncarca, setSeIncarca] = useState(false);
 
   useEffect(() => {
-    Promise.all(ID_URI_IMPLICITE.map((id) => preiaAlbumDupaId(id))).then((rezultate) => {
-      setAlbume(rezultate.filter((a): a is Album => a !== null));
-    });
-  }, []);
+    // Steguleț: dacă utilizatorul a tastat altceva între timp,
+    // răspunsul vechi nu mai are voie să suprascrie raftul.
+    let anulat = false;
 
-  useEffect(() => {
     if (!cautare.trim()) {
       Promise.all(ID_URI_IMPLICITE.map((id) => preiaAlbumDupaId(id))).then((rezultate) => {
-        setAlbume(rezultate.filter((a): a is Album => a !== null));
+        if (!anulat) setAlbume(rezultate.filter((a): a is Album => a !== null));
       });
-      return;
+      return () => {
+        anulat = true;
+      };
     }
 
     const timer = setTimeout(async () => {
       setSeIncarca(true);
       const rezultate = await cautaAlbume(cautare);
-      setAlbume(rezultate);
-      setSeIncarca(false);
+      if (!anulat) {
+        setAlbume(rezultate);
+        setSeIncarca(false);
+      }
     }, 400);
 
-    return () => clearTimeout(timer);
+    return () => {
+      anulat = true;
+      clearTimeout(timer);
+    };
   }, [cautare]);
 
   return (
@@ -66,7 +71,7 @@ export default function Shelf({ onDeschide }: ShelfProps) {
         </div>
       </div>
 
-      {seIncarca && <div className="text-sm text-[#8a7a63]">Se caută...</div>}
+      {seIncarca && cautare.trim() && <div className="text-sm text-[#8a7a63]">Se caută...</div>}
 
       <div
         className="grid grid-cols-2 gap-4 overflow-y-auto pr-1"

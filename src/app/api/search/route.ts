@@ -7,10 +7,17 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ data: [] });
   }
 
-  const raspuns = await fetch(
-    `https://api.deezer.com/search/album?q=${encodeURIComponent(query)}`
-  );
-  const rezultat = await raspuns.json();
+  try {
+    const raspuns = await fetch(
+      `https://api.deezer.com/search/album?q=${encodeURIComponent(query)}`
+    );
+    if (!raspuns.ok) {
+      return NextResponse.json({ data: [] }, { status: 502 });
+    }
 
-  return NextResponse.json(rezultat);
+    const rezultat = await raspuns.json();
+    return NextResponse.json(rezultat);
+  } catch {
+    return NextResponse.json({ data: [] }, { status: 502 });
+  }
 }
