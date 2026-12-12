@@ -13,6 +13,7 @@ export default function Turntable({ album, onDropAlbum }: TurntableProps) {
   const [playing, setPlaying] = useState(false);
   const [tragePeDeasupra, setTragePeDeasupra] = useState(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [volum, setVolum] = useState(0.8);
   const audioRef = useRef<HTMLAudioElement>(null);
 
   // Când se schimbă albumul, oprim redarea și uităm preview-ul vechi.
@@ -50,6 +51,12 @@ export default function Turntable({ album, onDropAlbum }: TurntableProps) {
       audioRef.current.pause();
     }
   }, [playing]);
+
+  // Volumul e o proprietate a elementului <audio>, nu un atribut HTML,
+  // așa că îl setăm direct pe element ori de câte ori se schimbă slider-ul.
+  useEffect(() => {
+    if (audioRef.current) audioRef.current.volume = volum;
+  }, [volum]);
 
   function handleDrop(e: React.DragEvent) {
     e.preventDefault();
@@ -250,7 +257,7 @@ export default function Turntable({ album, onDropAlbum }: TurntableProps) {
 
       {/* Banda de control, direct pe lemn */}
       <div
-        className="flex items-center justify-center"
+        className="flex items-center justify-center gap-8"
         style={{ height: "110px", borderTop: "1px solid rgba(255,255,255,0.08)" }}
       >
         <button
@@ -261,6 +268,37 @@ export default function Turntable({ album, onDropAlbum }: TurntableProps) {
         >
           {playing ? "❚❚" : "▶"}
         </button>
+
+        {/* Slider-ul de volum */}
+        <div className="flex items-center gap-3">
+          <svg
+            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            fill="none"
+            stroke="#f4eee1"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            style={{ opacity: 0.8 }}
+            aria-hidden="true"
+          >
+            <path d="M11 5 6 9H2v6h4l5 4V5z" fill="#f4eee1" />
+            {volum > 0 && <path d="M15.5 8.5a5 5 0 0 1 0 7" />}
+            {volum > 0.5 && <path d="M19 5a10 10 0 0 1 0 14" />}
+          </svg>
+
+          <input
+            type="range"
+            min={0}
+            max={1}
+            step={0.01}
+            value={volum}
+            onChange={(e) => setVolum(Number(e.target.value))}
+            aria-label="Volum"
+            className="w-36 cursor-pointer accent-[#c97a3a]"
+          />
+        </div>
       </div>
     </div>
   );

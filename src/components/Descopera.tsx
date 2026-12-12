@@ -2,17 +2,25 @@
 
 import { useEffect, useState } from "react";
 import { cautaAlbume, preiaAlbumDupaId, type Album } from "@/lib/albums";
+import { useColectie } from "@/store/colectie";
+import CardAlbum from "@/components/CardAlbum";
 
 const ID_URI_IMPLICITE = ["78808872", "12114240", "265280732", "14880659"];
 
-type ShelfProps = {
+type DescoperaProps = {
   onDeschide: (album: Album) => void;
 };
 
-export default function Shelf({ onDeschide }: ShelfProps) {
+export default function Descopera({ onDeschide }: DescoperaProps) {
   const [cautare, setCautare] = useState("");
   const [albume, setAlbume] = useState<Album[]>([]);
   const [seIncarca, setSeIncarca] = useState(false);
+  const [eroare, setEroare] = useState(false);
+  // Pentru ce text am primit ultimele rezultate (ca să știm când afișăm „niciun rezultat”).
+  const [cautareRezultate, setCautareRezultate] = useState("");
+
+  // Din store citim doar colecția, ca să marcăm albumele deja adăugate.
+  const colectie = useColectie((s) => s.colectie);
 
   useEffect(() => {
     // Steguleț: dacă utilizatorul a tastat altceva între timp,
@@ -21,7 +29,11 @@ export default function Shelf({ onDeschide }: ShelfProps) {
 
     if (!cautare.trim()) {
       Promise.all(ID_URI_IMPLICITE.map((id) => preiaAlbumDupaId(id))).then((rezultate) => {
-        if (!anulat) setAlbume(rezultate.filter((a): a is Album => a !== null));
+        if (anulat) return;
+        setAlbume(rezultate.filter((a): a is Album => a !== null));
+        setEroare(false);
+        setSeIncarca(false);
+        setCautareRezultate("");
       });
       return () => {
         anulat = true;
@@ -30,10 +42,18 @@ export default function Shelf({ onDeschide }: ShelfProps) {
 
     const timer = setTimeout(async () => {
       setSeIncarca(true);
-      const rezultate = await cautaAlbume(cautare);
-      if (!anulat) {
+      setEroare(false);
+      try {
+        const rezultate = await cautaAlbume(cautare);
+        if (anulat) return;
         setAlbume(rezultate);
-        setSeIncarca(false);
+        setCautareRezultate(cautare);
+      } catch {
+        if (anulat) return;
+        setAlbume([]);
+        setEroare(true);
+      } finally {
+        if (!anulat) setSeIncarca(false);
       }
     }, 400);
 
@@ -43,15 +63,18 @@ export default function Shelf({ onDeschide }: ShelfProps) {
     };
   }, [cautare]);
 
+  const faraRezultate =
+    !seIncarca && !eroare && cautareRezultate.trim() !== "" && albume.length === 0;
+
   return (
-    <div className="w-[380px] flex flex-col gap-4">
+    <div className="flex flex-col gap-4 min-h-0 h-full">
       <div className="flex items-center gap-2">
         <input
           type="text"
           value={cautare}
           onChange={(e) => setCautare(e.target.value)}
           placeholder="Caută artist sau album"
-          className="flex-grow px-4 py-3 rounded-xl border border-[#dacbaa] bg-white text-sm"
+          className="flex-grow px-4 py-3 rounded-xl border border-[#dacbaa] bg-white text-sm text-[#2b2118]"
         />
 
         <div className="relative group flex-shrink-0">
@@ -71,30 +94,28 @@ export default function Shelf({ onDeschide }: ShelfProps) {
         </div>
       </div>
 
-      {seIncarca && cautare.trim() && <div className="text-sm text-[#8a7a63]">Se caută...</div>}
+      {seIncarca && <div className="text-sm text-[#8a7a63]">Se caută...</div>}
 
-      <div
-        className="grid grid-cols-2 gap-4 overflow-y-auto pr-1"
-        style={{ maxHeight: "630px" }}
-      >
+      {eroare && (
+        <div className="rounded-xl border border-[#e3c9a8] bg-[#fbf3e6] p-4 text-sm text-[#8a5a34]">
+          Nu am putut contacta Deezer. Verifică internetul și încearcă din nou.
+        </div>
+      )}
+
+      {faraRezultate && (
+        <div className="text-sm text-[#8a7a63]">
+          Niciun album găsit pentru „{cautareRezultate}”.
+        </div>
+      )}
+
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-5 overflow-y-auto pr-1 pb-4">
         {albume.map((album) => (
-          <button
+          <CardAlbum
             key={album.id}
+            album={album}
+            inColectie={album.id in colectie}
             onClick={() => onDeschide(album)}
-            className="flex flex-col gap-2 text-left"
-          >
-            <img
-              src={album.coverUrl}
-              alt={album.titlu}
-              className="w-full aspect-square rounded-lg object-cover"
-            />
-            <div>
-              <div className="text-sm font-semibold text-[#2b2118] truncate">
-                {album.titlu}
-              </div>
-              <div className="text-xs text-[#8a7a63] truncate">{album.artist}</div>
-            </div>
-          </button>
+          />
         ))}
       </div>
     </div>

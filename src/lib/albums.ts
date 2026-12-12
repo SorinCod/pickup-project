@@ -44,25 +44,23 @@ function preiaAlbumBrut(id: string): Promise<DeezerAlbumDetaliat | null> {
   return cerere;
 }
 
+// Aruncă eroare dacă cererea eșuează, ca interfața să poată deosebi
+// „nu s-a găsit nimic” (listă goală) de „ceva n-a mers” (eroare).
 export async function cautaAlbume(query: string): Promise<Album[]> {
   if (!query.trim()) return [];
 
-  try {
-    const raspuns = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
-    if (!raspuns.ok) return [];
-    const rezultat = await raspuns.json();
+  const raspuns = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
+  if (!raspuns.ok) throw new Error("Căutarea a eșuat");
+  const rezultat = await raspuns.json();
 
-    const items: DeezerAlbum[] = rezultat.data ?? [];
+  const items: DeezerAlbum[] = rezultat.data ?? [];
 
-    return items.map((item) => ({
-      id: String(item.id),
-      titlu: item.title,
-      artist: item.artist.name,
-      coverUrl: item.cover_medium,
-    }));
-  } catch {
-    return [];
-  }
+  return items.map((item) => ({
+    id: String(item.id),
+    titlu: item.title,
+    artist: item.artist.name,
+    coverUrl: item.cover_medium,
+  }));
 }
 
 export async function preiaAlbumDupaId(id: string): Promise<Album | null> {
