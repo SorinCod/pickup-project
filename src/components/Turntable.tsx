@@ -161,7 +161,7 @@ export default function Turntable({ album, onDropAlbum }: TurntableProps) {
         className="rounded-full pointer-events-none transition-opacity duration-200"
         style={{
           ...centrat(CENTRU.x, CENTRU.y, D_PLATAN + 10),
-          boxShadow: "0 0 0 3px #c97a3a, 0 0 22px 6px rgba(201,122,58,0.55)",
+          boxShadow: "0 0 0 3px var(--color-chihlimbar), 0 0 26px 8px rgba(224,160,64,0.5)",
           opacity: tragePeDeasupra ? 1 : 0,
         }}
       />

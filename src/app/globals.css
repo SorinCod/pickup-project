@@ -5,27 +5,74 @@ html, body {
   overflow: hidden;
 }
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ---------- Tema „Nuc și chihlimbar” ----------
+   Toate culorile interfeței stau aici. Componentele le folosesc prin clase Tailwind
+   (bg-fundal, text-crem, border-linie, bg-chihlimbar...) sau prin var(--color-...).
+   Ca să schimbi tema, schimbi doar valorile de mai jos.
+   (Culorile materialelor — lemn, alamă, vinil, led — rămân în componente: nu țin de temă.) */
+@theme {
+  --color-fundal: #0f0b08;        /* fundalul paginii */
+  --color-panou: #1a130d;         /* fișe, câmpuri, carduri */
+  --color-panou-inalt: #261b12;   /* hover, zone evidențiate */
+  --color-linie: #3a2a1a;         /* margini și despărțitoare */
+  --color-crem: #efe4d0;          /* textul principal */
+  --color-stins: #9a8a74;         /* textul secundar */
+  --color-slab: #6f604c;          /* etichete, indicii */
+  --color-alama: #c9a46a;         /* detalii metalice */
+  --color-chihlimbar: #e0a040;    /* accentul: ce e activ / acțiunea principală */
+  --color-pe-chihlimbar: #2a1a06; /* text pe fundal chihlimbar */
+  --color-pericol: #d0583f;       /* ștergere, eliminare */
+
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-titlu: var(--font-cormorant), Georgia, serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* Spune browserului că pagina e închisă: listele derulante, căsuțele de bifat
+   și barele de scroll native se desenează și ele în variantă închisă. */
+:root {
+  color-scheme: dark;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--color-fundal);
+  color: var(--color-crem);
+  font-family: var(--font-sans);
 }
 
-/* Bare de scroll subțiri, în tonurile aplicației (în loc de cele gri ale sistemului) */
+/* Granulație foarte fină peste toată pagina: negrul pare un material, nu un ecran. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 100;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+
+/* Text selectat în culoarea accentului */
+::selection {
+  background: rgba(224, 160, 64, 0.35);
+  color: var(--color-crem);
+}
+
+/* Câmpurile de text: placeholder stins, focus cu inel de chihlimbar */
+input::placeholder,
+textarea::placeholder {
+  color: var(--color-slab);
+}
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(224, 160, 64, 0.55);
+}
+
+/* Bare de scroll subțiri, în tonurile temei */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #b89a74 transparent;
+  scrollbar-color: #4a3826 transparent;
 }
 
 @keyframes spin {

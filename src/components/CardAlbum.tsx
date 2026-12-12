@@ -21,8 +21,8 @@ export default function CardAlbum({
   butonProps,
   varianta = "deschis",
 }: CardAlbumProps) {
-  const culoareTitlu = varianta === "lemn" ? "#f4eee1" : "#2b2118";
-  const culoareArtist = varianta === "lemn" ? "#c9b596" : "#8a7a63";
+  const culoareTitlu = varianta === "lemn" ? "#f4eee1" : "var(--color-crem)";
+  const culoareArtist = varianta === "lemn" ? "#c9b596" : "var(--color-stins)";
 
   return (
     <button {...butonProps} onClick={onClick} className="group flex flex-col gap-2 text-left w-full">
@@ -35,7 +35,7 @@ export default function CardAlbum({
         {inColectie && (
           <span
             className="absolute top-2 right-2 rounded-full px-2 py-0.5 text-[10px] font-semibold"
-            style={{ background: "rgba(43,33,24,0.85)", color: "#f4eee1" }}
+            style={{ background: "rgba(15,11,8,0.85)", color: "var(--color-chihlimbar)" }}
           >
             ✓ În colecție
           </span>

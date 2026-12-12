@@ -35,7 +35,7 @@ export default function Home() {
       className="flex h-screen items-start gap-10 p-12 pt-16 overflow-hidden"
       style={{
         background:
-          "radial-gradient(circle at 30% 32%, #faf6ec 0%, #f4eee1 45%, #e8ddc4 100%)",
+          "radial-gradient(circle at 22% 38%, #2a1d12 0%, #140e09 42%, #0b0806 100%)",
       }}
     >
       {/* Stânga: pick-up-ul, mereu pe ecran */}
@@ -45,14 +45,14 @@ export default function Home() {
 
       <div
         className="w-px flex-shrink-0 self-stretch"
-        style={{ background: "#dacbaa", opacity: 0.6 }}
+        style={{ background: "var(--color-linie)" }}
       />
 
       {/* Dreapta: Descoperă / Colecția mea */}
       <div className="flex-1 min-w-0 h-full flex flex-col gap-6">
         <nav
           className="flex self-start rounded-full p-1 gap-1"
-          style={{ background: "#e9dfca" }}
+          style={{ background: "var(--color-panou)", boxShadow: "inset 0 1px 3px rgba(0,0,0,0.6)" }}
         >
           {SECTIUNI.map((s) => {
             const activ = sectiune === s.id;
@@ -63,8 +63,8 @@ export default function Home() {
                 aria-pressed={activ}
                 className="px-5 py-2 rounded-full text-sm font-semibold transition-colors"
                 style={{
-                  background: activ ? "#6e4227" : "transparent",
-                  color: activ ? "#f4eee1" : "#8a7a63",
+                  background: activ ? "var(--color-chihlimbar)" : "transparent",
+                  color: activ ? "var(--color-pe-chihlimbar)" : "var(--color-stins)",
                 }}
               >
                 {s.eticheta}

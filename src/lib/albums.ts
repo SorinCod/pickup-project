@@ -15,7 +15,24 @@ type DeezerAlbum = {
 type DeezerAlbumDetaliat = DeezerAlbum & {
   release_date?: string;
   genres?: { data?: { name: string }[] };
-  tracks?: { data?: { preview: string }[] };
+  tracks?: { data?: DeezerPiesa[] };
+};
+
+type DeezerPiesa = {
+  id: number;
+  title: string;
+  duration: number; // în secunde
+  preview: string;
+  artist?: { name: string };
+};
+
+// O piesă din tracklist, în forma folosită de interfață.
+export type Piesa = {
+  id: string;
+  titlu: string;
+  artist: string;
+  durata: number; // în secunde
+  arePreview: boolean;
 };
 
 // Cache: fiecare album se cere de la server o singură dată.
@@ -95,4 +112,18 @@ export async function preiaDetaliiAlbum(
   const gen = rezultat.genres?.data?.[0]?.name ?? "gen necunoscut";
 
   return { an, gen };
+}
+
+// Tracklist-ul vine în același răspuns ca restul albumului (deci din cache, fără cerere nouă).
+export async function preiaPieseAlbum(id: string): Promise<Piesa[] | null> {
+  const rezultat = await preiaAlbumBrut(id);
+  if (!rezultat) return null;
+
+  return (rezultat.tracks?.data ?? []).map((p) => ({
+    id: String(p.id),
+    titlu: p.title,
+    artist: p.artist?.name ?? rezultat.artist.name,
+    durata: p.duration ?? 0,
+    arePreview: !!p.preview,
+  }));
 }

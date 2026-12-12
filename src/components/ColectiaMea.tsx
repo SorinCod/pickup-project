@@ -19,7 +19,7 @@ export default function ColectiaMea({ hidratat, onDeschide }: ColectiaMeaProps) 
   const [raftDeschis, setRaftDeschis] = useState<string | null>(null);
 
   if (!hidratat) {
-    return <div className="text-sm text-[#8a7a63]">Se încarcă colecția...</div>;
+    return <div className="text-sm text-stins">Se încarcă colecția...</div>;
   }
 
   function schimbaVederea(v: Vedere) {
@@ -30,7 +30,7 @@ export default function ColectiaMea({ hidratat, onDeschide }: ColectiaMeaProps) 
   return (
     <div className="flex flex-col gap-4 min-h-0 h-full">
       {/* Comutator secundar */}
-      <div className="flex gap-5 border-b border-[#e3d6bc]">
+      <div className="flex gap-5 border-b border-linie">
         {(
           [
             { id: "toate", eticheta: "Toate albumele" },
@@ -45,8 +45,8 @@ export default function ColectiaMea({ hidratat, onDeschide }: ColectiaMeaProps) 
               aria-pressed={activ}
               className="pb-2 -mb-px text-sm font-semibold border-b-2 transition-colors"
               style={{
-                color: activ ? "#2b2118" : "#a89a82",
-                borderColor: activ ? "#6e4227" : "transparent",
+                color: activ ? "var(--color-crem)" : "var(--color-slab)",
+                borderColor: activ ? "var(--color-chihlimbar)" : "transparent",
               }}
             >
               {o.eticheta}

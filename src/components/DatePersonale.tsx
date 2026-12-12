@@ -21,7 +21,7 @@ export default function DatePersonale({ albumId }: DatePersonaleProps) {
 
 function Titlu({ children }: { children: React.ReactNode }) {
   return (
-    <div className="text-[11px] font-semibold uppercase tracking-wider text-[#a89a82] mb-2">
+    <div className="text-[10px] font-semibold uppercase tracking-[0.22em] text-slab mb-2.5">
       {children}
     </div>
   );
@@ -55,8 +55,8 @@ function Rating({ albumId }: { albumId: string }) {
               <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
                 <path
                   d="M12 2.8l2.83 5.73 6.32.92-4.57 4.46 1.08 6.3L12 17.24l-5.66 2.97 1.08-6.3L2.85 9.45l6.32-.92L12 2.8z"
-                  fill={n <= afisat ? "#c97a3a" : "transparent"}
-                  stroke={n <= afisat ? "#c97a3a" : "#cdbb9c"}
+                  fill={n <= afisat ? "var(--color-chihlimbar)" : "transparent"}
+                  stroke={n <= afisat ? "var(--color-chihlimbar)" : "var(--color-slab)"}
                   strokeWidth="1.5"
                   strokeLinejoin="round"
                 />
@@ -67,12 +67,12 @@ function Rating({ albumId }: { albumId: string }) {
         {rating !== null ? (
           <button
             onClick={() => seteazaRating(albumId, null)}
-            className="text-xs text-[#a89a82] underline underline-offset-2 hover:text-[#6e4227]"
+            className="text-xs text-slab underline underline-offset-2 hover:text-crem"
           >
             Șterge
           </button>
         ) : (
-          <span className="text-xs text-[#a89a82]">Nenotat</span>
+          <span className="text-xs text-slab">Nenotat</span>
         )}
       </div>
     </section>
@@ -112,7 +112,7 @@ function RafturiAlbum({ albumId }: { albumId: string }) {
             return (
               <label
                 key={raft.id}
-                className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 cursor-pointer transition-colors hover:bg-[#e9dfca]"
+                className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 cursor-pointer transition-colors hover:bg-panou-inalt"
               >
                 <input
                   type="checkbox"
@@ -120,10 +120,10 @@ function RafturiAlbum({ albumId }: { albumId: string }) {
                   onChange={() =>
                     pePolita ? eliminaDinRaft(raft.id, albumId) : adaugaInRaft(raft.id, albumId)
                   }
-                  className="w-4 h-4 accent-[#6e4227] cursor-pointer"
+                  className="w-4 h-4 accent-chihlimbar cursor-pointer"
                 />
-                <span className="text-sm text-[#2b2118] truncate flex-1">{raft.nume}</span>
-                <span className="text-[11px] text-[#a89a82]">{raft.albumIds.length}</span>
+                <span className="text-sm text-crem truncate flex-1">{raft.nume}</span>
+                <span className="font-mono text-[11px] text-slab">{raft.albumIds.length}</span>
               </label>
             );
           })}
@@ -139,13 +139,13 @@ function RafturiAlbum({ albumId }: { albumId: string }) {
             onKeyDown={(e) => e.key === "Escape" && setCreeaza(false)}
             placeholder="Numele raftului nou"
             maxLength={60}
-            className="flex-1 min-w-0 px-3 py-2 rounded-lg border border-[#dacbaa] bg-white text-sm text-[#2b2118]"
+            className="flex-1 min-w-0 px-3 py-2 rounded-lg border border-linie bg-fundal text-sm text-crem shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)]"
           />
           <button
             type="submit"
             disabled={!numeNou.trim()}
             className="px-3 py-2 rounded-lg text-sm font-semibold disabled:opacity-40"
-            style={{ background: "#6e4227", color: "#f4eee1" }}
+            style={{ background: "var(--color-chihlimbar)", color: "var(--color-pe-chihlimbar)" }}
           >
             Creează
           </button>
@@ -153,7 +153,7 @@ function RafturiAlbum({ albumId }: { albumId: string }) {
       ) : (
         <button
           onClick={() => setCreeaza(true)}
-          className="text-sm font-semibold text-[#6e4227] px-2 py-1 rounded-lg hover:bg-[#e9dfca]"
+          className="text-sm font-semibold text-chihlimbar px-2 py-1 rounded-lg hover:bg-panou-inalt"
         >
           + Raft nou{rafturi.length === 0 && " pentru acest album"}
         </button>
@@ -202,7 +202,7 @@ function Notite({ albumId }: { albumId: string }) {
     <section>
       <div className="flex items-baseline justify-between">
         <Titlu>Notițele mele</Titlu>
-        <span className="text-[11px] text-[#a89a82]">{status}</span>
+        <span className="text-[11px] text-slab">{status}</span>
       </div>
       <textarea
         value={text}
@@ -210,7 +210,7 @@ function Notite({ albumId }: { albumId: string }) {
         placeholder="Impresii, amintiri, piesele preferate..."
         rows={6}
         maxLength={2000}
-        className="w-full resize-none px-3 py-2.5 rounded-xl border border-[#dacbaa] bg-white text-sm text-[#2b2118] leading-relaxed"
+        className="w-full resize-none px-3 py-2.5 rounded-xl border border-linie bg-fundal text-sm text-crem leading-relaxed shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)]"
       />
     </section>
   );

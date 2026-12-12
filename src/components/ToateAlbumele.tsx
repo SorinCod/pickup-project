@@ -111,9 +111,9 @@ export default function ToateAlbumele({ onDeschide }: ToateAlbumeleProps) {
 
   if (totalAlbume === 0) {
     return (
-      <div className="flex flex-col items-center justify-center gap-3 text-center py-24 text-[#8a7a63]">
+      <div className="flex flex-col items-center justify-center gap-3 text-center py-24 text-stins">
         <div className="text-4xl">💿</div>
-        <div className="font-semibold text-[#2b2118]">Colecția ta e încă goală</div>
+        <div className="font-titlu text-2xl font-semibold text-crem">Colecția ta e încă goală</div>
         <div className="text-sm max-w-xs">
           Caută un album în Descoperă, deschide-l și apasă „Adaugă în colecție”.
         </div>
@@ -122,7 +122,7 @@ export default function ToateAlbumele({ onDeschide }: ToateAlbumeleProps) {
   }
 
   const stilSelect =
-    "px-3 py-2.5 rounded-xl border border-[#dacbaa] bg-white text-sm text-[#2b2118] cursor-pointer";
+    "px-3 py-2.5 rounded-xl border border-linie bg-panou text-sm text-crem cursor-pointer";
 
   return (
     <div className="flex flex-col gap-4 min-h-0 h-full">
@@ -133,7 +133,7 @@ export default function ToateAlbumele({ onDeschide }: ToateAlbumeleProps) {
           value={cautare}
           onChange={(e) => setCautare(e.target.value)}
           placeholder="Caută în colecție după titlu sau artist"
-          className="flex-grow min-w-[220px] px-4 py-2.5 rounded-xl border border-[#dacbaa] bg-white text-sm text-[#2b2118]"
+          className="flex-grow min-w-[220px] px-4 py-2.5 rounded-xl border border-linie bg-panou text-sm text-crem"
         />
 
         <select
@@ -181,7 +181,7 @@ export default function ToateAlbumele({ onDeschide }: ToateAlbumeleProps) {
       </div>
 
       {/* Numărul de albume + indicii */}
-      <div className="flex items-center justify-between gap-4 text-sm text-[#8a7a63]">
+      <div className="flex items-center justify-between gap-4 text-sm text-stins">
         <span>
           {areFiltre
             ? `${elemente.length} din ${totalAlbume} albume`
@@ -197,11 +197,11 @@ export default function ToateAlbumele({ onDeschide }: ToateAlbumeleProps) {
       </div>
 
       {elemente.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 py-16 text-center text-sm text-[#8a7a63]">
+        <div className="flex flex-col items-center gap-3 py-16 text-center text-sm text-stins">
           <div>Niciun album din colecție nu se potrivește.</div>
           <button
             onClick={reseteazaFiltrele}
-            className="px-4 py-2 rounded-lg border border-[#dacbaa] bg-white text-[#6e4227] font-semibold"
+            className="px-4 py-2 rounded-lg border border-linie bg-panou text-chihlimbar font-semibold"
           >
             Resetează filtrele
           </button>

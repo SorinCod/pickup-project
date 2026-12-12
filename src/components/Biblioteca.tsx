@@ -191,12 +191,12 @@ function Polita({
       <div className="flex items-baseline justify-between gap-4 mb-3 px-1">
         <button onClick={onDeschideRaft} className="group text-left min-w-0">
           <span
-            className="font-semibold text-base group-hover:underline underline-offset-4 decoration-1"
+            className="font-titlu text-xl font-semibold group-hover:underline underline-offset-4 decoration-1"
             style={{ color: TEXT_PE_LEMN }}
           >
             {raft.nume}
           </span>
-          <span className="ml-2 text-xs" style={{ color: TEXT_PE_LEMN_STINS }}>
+          <span className="ml-2 font-mono text-[11px]" style={{ color: TEXT_PE_LEMN_STINS }}>
             {albume.length} {albume.length === 1 ? "album" : "albume"}
           </span>
           {raft.descriere && (
@@ -331,7 +331,7 @@ function PolitaNoua({ primulRaft }: { primulRaft: boolean }) {
         <form
           onSubmit={creeaza}
           className="rounded-xl p-4 flex flex-col gap-3 animate-[aparitie_0.25s_ease-out]"
-          style={{ background: "rgba(244,238,225,0.96)" }}
+          style={{ background: "rgba(18,13,9,0.94)", border: "1px solid var(--color-linie)" }}
         >
           <input
             autoFocus
@@ -340,7 +340,7 @@ function PolitaNoua({ primulRaft }: { primulRaft: boolean }) {
             onKeyDown={(e) => e.key === "Escape" && inchide()}
             placeholder="Numele raftului (ex: Late Night Listening)"
             maxLength={60}
-            className="px-3 py-2.5 rounded-lg border border-[#dacbaa] bg-white text-sm text-[#2b2118]"
+            className="px-3 py-2.5 rounded-lg border border-linie bg-panou text-sm text-crem"
           />
           <input
             value={descriere}
@@ -348,13 +348,13 @@ function PolitaNoua({ primulRaft }: { primulRaft: boolean }) {
             onKeyDown={(e) => e.key === "Escape" && inchide()}
             placeholder="Descriere (opțional)"
             maxLength={140}
-            className="px-3 py-2.5 rounded-lg border border-[#dacbaa] bg-white text-sm text-[#2b2118]"
+            className="px-3 py-2.5 rounded-lg border border-linie bg-panou text-sm text-crem"
           />
           <div className="flex gap-2 justify-end">
             <button
               type="button"
               onClick={inchide}
-              className="px-4 py-2 rounded-lg text-sm font-semibold text-[#6e4227]"
+              className="px-4 py-2 rounded-lg text-sm font-semibold text-crem hover:bg-white/5"
             >
               Anulează
             </button>
@@ -362,7 +362,7 @@ function PolitaNoua({ primulRaft }: { primulRaft: boolean }) {
               type="submit"
               disabled={!nume.trim()}
               className="px-4 py-2 rounded-lg text-sm font-semibold disabled:opacity-40"
-              style={{ background: "#6e4227", color: "#f4eee1" }}
+              style={{ background: "var(--color-chihlimbar)", color: "var(--color-pe-chihlimbar)" }}
             >
               Creează raftul
             </button>

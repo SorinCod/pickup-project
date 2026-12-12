@@ -30,7 +30,7 @@ export default function RaftDetaliu({ raftId, onInapoi, onDeschideAlbum }: RaftD
   // Raftul a fost șters (sau nu există): nu avem ce afișa.
   if (!raft) {
     return (
-      <div className="text-sm text-[#8a7a63]">
+      <div className="text-sm text-stins">
         Raftul nu mai există.{" "}
         <button onClick={onInapoi} className="underline">
           Înapoi la rafturi
@@ -75,7 +75,7 @@ export default function RaftDetaliu({ raftId, onInapoi, onDeschideAlbum }: RaftD
         onSalveaza={(v) => redenumesteRaft(raft.id, v)}
         placeholder="Numele raftului"
         maxLength={60}
-        className="text-2xl font-semibold"
+        className="font-titlu text-3xl font-semibold"
         culoare={TEXT_PE_LEMN}
         obligatoriu
       />
@@ -98,7 +98,7 @@ export default function RaftDetaliu({ raftId, onInapoi, onDeschideAlbum }: RaftD
           <button
             onClick={() => setAlegeAlbume((v) => !v)}
             className="px-4 py-2 rounded-lg text-sm font-semibold"
-            style={{ background: "#f4eee1", color: "#6e4227" }}
+            style={{ background: "var(--color-chihlimbar)", color: "var(--color-pe-chihlimbar)" }}
           >
             {alegeAlbume ? "Gata" : "+ Adaugă albume"}
           </button>
@@ -115,22 +115,22 @@ export default function RaftDetaliu({ raftId, onInapoi, onDeschideAlbum }: RaftD
       {confirmaStergerea && (
         <div
           className="rounded-xl p-4 flex items-center justify-between gap-4 animate-[aparitie_0.2s_ease-out]"
-          style={{ background: "rgba(244,238,225,0.96)" }}
+          style={{ background: "rgba(18,13,9,0.94)", border: "1px solid var(--color-linie)" }}
         >
-          <span className="text-sm text-[#2b2118]">
+          <span className="text-sm text-crem">
             Ștergi raftul „{raft.nume}”? Albumele rămân în colecție.
           </span>
           <div className="flex gap-2 flex-shrink-0">
             <button
               onClick={sterge}
               className="px-4 py-2 rounded-lg text-sm font-semibold"
-              style={{ background: "#a3402a", color: "#f4eee1" }}
+              style={{ background: "var(--color-pericol)", color: "var(--color-crem)" }}
             >
               Da, șterge
             </button>
             <button
               onClick={() => setConfirmaStergerea(false)}
-              className="px-4 py-2 rounded-lg text-sm font-semibold text-[#6e4227] border border-[#dacbaa] bg-white"
+              className="px-4 py-2 rounded-lg text-sm font-semibold text-crem border border-linie bg-panou hover:bg-panou-inalt"
             >
               Anulează
             </button>
@@ -142,17 +142,17 @@ export default function RaftDetaliu({ raftId, onInapoi, onDeschideAlbum }: RaftD
       {alegeAlbume && (
         <div
           className="rounded-xl p-4 animate-[aparitie_0.25s_ease-out]"
-          style={{ background: "rgba(244,238,225,0.96)" }}
+          style={{ background: "rgba(18,13,9,0.94)", border: "1px solid var(--color-linie)" }}
         >
           {disponibile.length === 0 ? (
-            <div className="text-sm text-[#8a7a63]">
+            <div className="text-sm text-stins">
               {Object.keys(colectie).length === 0
                 ? "Colecția ta e goală. Adaugă albume din Descoperă."
                 : "Toate albumele din colecție sunt deja pe acest raft."}
             </div>
           ) : (
             <>
-              <div className="text-xs text-[#8a7a63] mb-3">
+              <div className="text-xs text-stins mb-3">
                 Click pe un album ca să-l pui pe raft:
               </div>
               <div className="flex gap-3 overflow-x-auto pb-2">
@@ -168,10 +168,10 @@ export default function RaftDetaliu({ raftId, onInapoi, onDeschideAlbum }: RaftD
                       alt={album.titlu}
                       className="w-[84px] h-[84px] rounded-md object-cover transition-transform group-hover:-translate-y-1"
                     />
-                    <span className="absolute inset-0 h-[84px] rounded-md flex items-center justify-center bg-[#2b2118]/0 text-transparent text-2xl font-semibold transition-colors group-hover:bg-[#2b2118]/55 group-hover:text-[#f4eee1]">
+                    <span className="absolute inset-0 h-[84px] rounded-md flex items-center justify-center bg-[#2b2118]/0 text-transparent text-2xl font-semibold transition-colors group-hover:bg-[#2b2118]/55 group-hover:text-crem">
                       +
                     </span>
-                    <div className="mt-1 text-[11px] text-[#2b2118] truncate">{album.titlu}</div>
+                    <div className="mt-1 text-[11px] text-crem truncate">{album.titlu}</div>
                   </button>
                 ))}
               </div>
@@ -192,7 +192,7 @@ export default function RaftDetaliu({ raftId, onInapoi, onDeschideAlbum }: RaftD
               <button
                 onClick={() => setAlegeAlbume(true)}
                 className="px-4 py-2 rounded-lg font-semibold"
-                style={{ background: "#f4eee1", color: "#6e4227" }}
+                style={{ background: "var(--color-chihlimbar)", color: "var(--color-pe-chihlimbar)" }}
               >
                 + Adaugă albume din colecție
               </button>
@@ -211,7 +211,7 @@ export default function RaftDetaliu({ raftId, onInapoi, onDeschideAlbum }: RaftD
                 title="Scoate de pe raft"
                 aria-label={`Scoate „${album.titlu}” de pe raft`}
                 className="w-7 h-7 rounded-full flex items-center justify-center text-xs opacity-0 group-hover/card:opacity-100 transition-opacity"
-                style={{ background: "rgba(43,33,24,0.85)", color: "#f4eee1" }}
+                style={{ background: "rgba(15,11,8,0.85)", color: "var(--color-crem)" }}
               >
                 ✕
               </button>
