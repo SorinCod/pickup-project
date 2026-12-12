@@ -3,17 +3,46 @@
 import { useEffect, useRef, useState } from "react";
 import type { Album } from "@/lib/albums";
 import { preiaPreviewAlbum } from "@/lib/albums";
+import DiscVinil from "@/components/DiscVinil";
 
 type TurntableProps = {
   album: Album | null;
   onDropAlbum: (id: string) => void;
 };
 
+// ---------- Geometria pick-up-ului ----------
+// Pick-up-ul e făcut din 4 imagini puse una peste alta (în public/pickup/):
+// corpul (fix), platanul (fix), discul (se rotește) și brațul (se rotește în jurul pivotului).
+// Pozițiile sunt măsurate în pixelii imaginii originale a corpului (1202 × 1309)
+// și scalate la mărimea afișată (560 × 610).
+
+const LATIME = 560;
+const INALTIME = 610;
+const S = LATIME / 1202; // pixeli afișați per pixel din imaginea originală a corpului
+
+const CENTRU = { x: 650 * S, y: 527 * S }; // centrul adânciturii pentru platan
+const D_PLATAN = 826 * S;
+const D_DISC = D_PLATAN * 0.95;
+const PIVOT = { x: 1047 * S, y: 143 * S }; // placa de alamă din dreapta sus
+const SUS_BANDA = 1060 * S; // unde începe banda de control de jos
+
+// Brațul: imaginea (716 × 239) are pivotul la 85,54% / 49,31% din ea.
+const BRAT_L = 358;
+const BRAT_H = 119.3;
+const BRAT_ORIGINE = { x: 0.8554, y: 0.4931 };
+
+// Unghiurile brațului (calculate din geometrie, ca acul să cadă exact pe disc).
+const UNGHI_REPAUS = -95; // în repaus: lângă platan, ușor spre exterior
+const UNGHI_INCEPUT = -76.9; // acul pe marginea exterioară a șanțurilor
+const UNGHI_FINAL = -57.7; // acul lângă etichetă, la finalul piesei
+
 export default function Turntable({ album, onDropAlbum }: TurntableProps) {
   const [playing, setPlaying] = useState(false);
   const [tragePeDeasupra, setTragePeDeasupra] = useState(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [volum, setVolum] = useState(0.8);
+  // Cât s-a ascultat din piesă (0–1): brațul înaintează spre centru odată cu ea.
+  const [progres, setProgres] = useState(0);
   const audioRef = useRef<HTMLAudioElement>(null);
 
   // Când se schimbă albumul, oprim redarea și uităm preview-ul vechi.
@@ -24,9 +53,12 @@ export default function Turntable({ album, onDropAlbum }: TurntableProps) {
     setAlbumAnterior(album);
     setPlaying(false);
     setPreviewUrl(null);
+    setProgres(0);
   }
 
-  const armAngle = playing ? -18 : 0;
+  const unghiBrat = playing
+    ? UNGHI_INCEPUT + (UNGHI_FINAL - UNGHI_INCEPUT) * progres
+    : UNGHI_REPAUS;
 
   useEffect(() => {
     if (!album) return;
@@ -65,239 +97,210 @@ export default function Turntable({ album, onDropAlbum }: TurntableProps) {
     if (id) onDropAlbum(id);
   }
 
+  function laTimp(e: React.SyntheticEvent<HTMLAudioElement>) {
+    const a = e.currentTarget;
+    if (a.duration > 0) setProgres(a.currentTime / a.duration);
+  }
+
+  // Un element așezat cu centrul într-un punct dat.
+  const centrat = (x: number, y: number, d: number): React.CSSProperties => ({
+    position: "absolute",
+    left: x - d / 2,
+    top: y - d / 2,
+    width: d,
+    height: d,
+  });
+
   return (
     <div
-      className="w-[560px] rounded-3xl overflow-hidden mx-auto"
+      className="relative select-none"
       style={{
-        background: "linear-gradient(155deg, #8a5a34 0%, #6e4227 55%, #57321d 100%)",
-        boxShadow:
-          "0 8px 10px rgba(50,32,18,0.25), 0 35px 50px -15px rgba(50,32,18,0.4)",
+        width: LATIME,
+        height: INALTIME,
+        filter:
+          "drop-shadow(0 8px 10px rgba(50,32,18,0.25)) drop-shadow(0 30px 28px rgba(50,32,18,0.3))",
       }}
+      onDragOver={(e) => {
+        e.preventDefault();
+        setTragePeDeasupra(true);
+      }}
+      onDragLeave={() => setTragePeDeasupra(false)}
+      onDrop={handleDrop}
     >
-      <audio ref={audioRef} src={previewUrl ?? undefined} onEnded={() => setPlaying(false)} />
-
-      {/* Zona platanului: 560px lățime totală */}
-      <div
-        className="relative w-full h-[500px]"
-        onDragOver={(e) => {
-          e.preventDefault();
-          setTragePeDeasupra(true);
+      <audio
+        ref={audioRef}
+        src={previewUrl ?? undefined}
+        onTimeUpdate={laTimp}
+        onEnded={() => {
+          setPlaying(false);
+          setProgres(0);
         }}
-        onDragLeave={() => setTragePeDeasupra(false)}
-        onDrop={handleDrop}
-      >
-        {/* Banda difuzorului, partea stângă — are acum spațiul ei propriu, de 60px */}
+      />
+
+      {/* 1. Corpul din lemn (fix) */}
+      <img
+        src="/pickup/corp.webp"
+        alt=""
+        draggable={false}
+        className="absolute inset-0 w-full h-full"
+      />
+
+      {/* 2. Platanul (fix) */}
+      <img
+        src="/pickup/platan.webp"
+        alt=""
+        draggable={false}
+        style={{
+          ...centrat(CENTRU.x, CENTRU.y, D_PLATAN),
+          filter: "drop-shadow(0 2px 3px rgba(0,0,0,0.45))",
+        }}
+      />
+
+      {/* Inel luminos cât timp tragi un disc deasupra pick-up-ului */}
+      <div
+        className="rounded-full pointer-events-none transition-opacity duration-200"
+        style={{
+          ...centrat(CENTRU.x, CENTRU.y, D_PLATAN + 10),
+          boxShadow: "0 0 0 3px #c97a3a, 0 0 22px 6px rgba(201,122,58,0.55)",
+          opacity: tragePeDeasupra ? 1 : 0,
+        }}
+      />
+
+      {/* 3. Discul cu coperta albumului ca etichetă (apare doar când e pus un album) */}
+      {album && (
         <div
-          className="absolute rounded-xl"
+          key={album.id}
+          className="animate-[aparitie_0.4s_ease-out]"
+          style={centrat(CENTRU.x, CENTRU.y, D_DISC)}
+        >
+          <DiscVinil coverUrl={album.coverUrl} titlu={album.titlu} seRoteste={playing} />
+        </div>
+      )}
+
+      {/* 4. Brațul: se rotește în jurul pivotului. Umbra e pe un strat separat care NU se rotește,
+          ca lumina să vină mereu din aceeași parte; când acul e pe disc, umbra e mai mică. */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          filter: playing
+            ? "drop-shadow(2px 3px 2px rgba(0,0,0,0.5))"
+            : "drop-shadow(7px 12px 8px rgba(0,0,0,0.42))",
+          transition: "filter 0.5s ease",
+        }}
+      >
+        <img
+          src="/pickup/brat.webp"
+          alt=""
+          draggable={false}
           style={{
-            left: "10px",
-            top: "5%",
-            width: "44px",
-            height: "90%",
-            backgroundImage:
-              "radial-gradient(rgba(0,0,0,0.32) 1.1px, transparent 1.1px)",
-            backgroundSize: "7px 7px",
-            backgroundColor: "#4e2e19",
-            opacity: 0.55,
+            position: "absolute",
+            width: BRAT_L,
+            height: BRAT_H,
+            left: PIVOT.x - BRAT_ORIGINE.x * BRAT_L,
+            top: PIVOT.y - BRAT_ORIGINE.y * BRAT_H,
+            transformOrigin: `${BRAT_ORIGINE.x * 100}% ${BRAT_ORIGINE.y * 100}%`,
+            transform: `rotate(${unghiBrat}deg)`,
+            transition: "transform 0.9s ease",
           }}
         />
-
-        {/* Sub-zona discului: exact cea veche (500x500), doar mutată să înceapă după bandă */}
-        <div
-          className="absolute"
-          style={{ right: 0, top: 0, width: "500px", height: "500px" }}
-        >
-          {/* Mat-ul platanului */}
-          <div
-            className="absolute rounded-full"
-            style={{
-              left: "10%",
-              top: "6%",
-              width: "84%",
-              height: "84%",
-              background: "#3b2a1c",
-              boxShadow: tragePeDeasupra
-                ? "0 0 0 4px #c97a3a, inset 0 0 0 1px rgba(255,255,255,0.05)"
-                : "inset 0 0 0 1px rgba(255,255,255,0.05)",
-              transition: "box-shadow 0.2s ease",
-            }}
-          />
-
-          {/* Discul de vinil */}
-          <div
-            className="absolute"
-            style={{
-              left: "13%",
-              top: "9%",
-              width: "78%",
-              height: "78%",
-              animation: playing ? "spin 2.6s linear infinite" : "none",
-            }}
-          >
-            <svg viewBox="0 0 400 400" width="100%" height="100%">
-              <circle cx="200" cy="200" r="198" fill="#17140f" />
-              <circle cx="200" cy="200" r="180" fill="none" stroke="rgba(255,255,255,0.05)" />
-              <circle cx="200" cy="200" r="160" fill="none" stroke="rgba(255,255,255,0.045)" />
-              <circle cx="200" cy="200" r="140" fill="none" stroke="rgba(255,255,255,0.05)" />
-              <circle cx="200" cy="200" r="120" fill="none" stroke="rgba(255,255,255,0.04)" />
-            </svg>
-
-            {album ? (
-              <img
-                src={album.coverUrl}
-                alt={album.titlu}
-                className="absolute rounded-full object-cover"
-                style={{
-                  left: "50%",
-                  top: "50%",
-                  width: "40%",
-                  height: "40%",
-                  transform: "translate(-50%, -50%)",
-                }}
-              />
-            ) : (
-              <div
-                className="absolute rounded-full"
-                style={{
-                  left: "50%",
-                  top: "50%",
-                  width: "40%",
-                  height: "40%",
-                  transform: "translate(-50%, -50%)",
-                  background: "#2b2118",
-                }}
-              />
-            )}
-
-            <div
-              className="absolute rounded-full"
-              style={{
-                left: "50%",
-                top: "50%",
-                width: "2.4%",
-                height: "2.4%",
-                transform: "translate(-50%, -50%)",
-                background: "#231a10",
-              }}
-            />
-          </div>
-
-          {/* Pivotul brațului */}
-          <div
-            className="absolute rounded-full"
-            style={{
-              right: "6%",
-              top: "6%",
-              width: "14%",
-              height: "14%",
-              background: "radial-gradient(circle at 35% 32%, #c4956a, #6e4227 70%)",
-              boxShadow: "0 3px 8px rgba(0,0,0,0.3)",
-            }}
-          />
-
-          {/* Brațul propriu-zis */}
-          <div
-            className="absolute"
-            style={{
-              right: "11%",
-              top: "12%",
-              width: "56%",
-              height: "10px",
-              transformOrigin: "right center",
-              transform: `rotate(${armAngle}deg)`,
-              transition: "transform 0.6s ease",
-            }}
-          >
-            <div
-              className="absolute rounded-full"
-              style={{
-                left: 0,
-                top: "3px",
-                width: "88%",
-                height: "4px",
-                background: "linear-gradient(90deg, #d8cbb5, #a99a82)",
-              }}
-            />
-
-            <div
-              className="absolute"
-              style={{
-                left: "0%",
-                top: "-7px",
-                transform: playing ? "translateY(0px)" : "translateY(-7px)",
-                transition: "transform 0.4s ease",
-              }}
-            >
-              <div
-                className="absolute rounded"
-                style={{
-                  width: "28px",
-                  height: "18px",
-                  background: "#2b2118",
-                  boxShadow: playing
-                    ? "0 2px 3px rgba(0,0,0,0.3)"
-                    : "0 9px 8px rgba(0,0,0,0.35)",
-                  transition: "box-shadow 0.4s ease",
-                }}
-              />
-              <div
-                className="absolute rounded-full"
-                style={{
-                  left: "-6px",
-                  top: "6px",
-                  width: "6px",
-                  height: "6px",
-                  background: "#c97a3a",
-                }}
-              />
-            </div>
-          </div>
-        </div>
       </div>
 
-      {/* Banda de control, direct pe lemn */}
+      {/* Banda de control, pe lemnul de jos */}
       <div
-        className="flex items-center justify-center gap-8"
-        style={{ height: "110px", borderTop: "1px solid rgba(255,255,255,0.08)" }}
+        className="absolute left-0 right-0 bottom-0 flex items-center justify-center gap-12"
+        style={{ top: SUS_BANDA }}
       >
-        <button
-          onClick={() => setPlaying(!playing)}
-          disabled={!album || !previewUrl}
-          className="w-14 h-14 rounded-lg flex items-center justify-center disabled:opacity-40"
-          style={{ background: playing ? "#c97a3a" : "#3b2a1c", color: "#f4eee1" }}
-        >
-          {playing ? "❚❚" : "▶"}
-        </button>
-
-        {/* Slider-ul de volum */}
-        <div className="flex items-center gap-3">
-          <svg
-            viewBox="0 0 24 24"
-            width="20"
-            height="20"
-            fill="none"
-            stroke="#f4eee1"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            style={{ opacity: 0.8 }}
-            aria-hidden="true"
+        {/* Butonul de redare: alamă periată, încastrată într-un locaș din lemn */}
+        <div className="flex items-center gap-4">
+          <div
+            className="rounded-full p-[5px]"
+            style={{
+              // locașul adâncit din lemn
+              background: "radial-gradient(circle, rgba(0,0,0,0.55) 60%, rgba(0,0,0,0.25) 100%)",
+              boxShadow: "inset 0 2px 4px rgba(0,0,0,0.8), 0 1px 0 rgba(255,230,190,0.2)",
+            }}
           >
-            <path d="M11 5 6 9H2v6h4l5 4V5z" fill="#f4eee1" />
-            {volum > 0 && <path d="M15.5 8.5a5 5 0 0 1 0 7" />}
-            {volum > 0.5 && <path d="M19 5a10 10 0 0 1 0 14" />}
-          </svg>
+            <button
+              onClick={() => setPlaying(!playing)}
+              disabled={!album || !previewUrl}
+              aria-label={playing ? "Pauză" : "Redă"}
+              className="w-[52px] h-[52px] rounded-full flex items-center justify-center transition-[transform,box-shadow,filter] duration-150 enabled:hover:brightness-110 disabled:cursor-not-allowed"
+              style={{
+                // alamă periată: reflexii circulare (conic) + o boltă de lumină (radial)
+                background: [
+                  "radial-gradient(circle at 38% 30%, rgba(255,255,255,0.45), transparent 45%)",
+                  "conic-gradient(from 20deg, #b8925a, #ecd6a2, #a57c45, #dcc18a, #9c7440, #e6cd98, #b8925a)",
+                ].join(", "),
+                border: "1px solid #6e4f26",
+                // apăsat = coboară puțin și își pierde umbra
+                transform: playing ? "translateY(1px) scale(0.97)" : "none",
+                boxShadow: playing
+                  ? "inset 0 2px 4px rgba(0,0,0,0.45)"
+                  : "0 3px 5px rgba(0,0,0,0.55), inset 0 -2px 3px rgba(0,0,0,0.25)",
+                filter: !album || !previewUrl ? "saturate(0.4) brightness(0.75)" : undefined,
+              }}
+            >
+              {/* simbolul, „gravat” în alamă */}
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                {playing ? (
+                  <g fill="#3b2a14">
+                    <rect x="6" y="5" width="4" height="14" rx="1" />
+                    <rect x="14" y="5" width="4" height="14" rx="1" />
+                  </g>
+                ) : (
+                  <path d="M8 5.5v13l11-6.5z" fill="#3b2a14" />
+                )}
+              </svg>
+            </button>
+          </div>
 
-          <input
-            type="range"
-            min={0}
-            max={1}
-            step={0.01}
-            value={volum}
-            onChange={(e) => setVolum(Number(e.target.value))}
-            aria-label="Volum"
-            className="w-36 cursor-pointer accent-[#c97a3a]"
+          {/* Led-ul care se aprinde când cântă */}
+          <div
+            className="w-2 h-2 rounded-full transition-all duration-300"
+            style={{
+              background: playing ? "#ffb35c" : "#3a2414",
+              boxShadow: playing
+                ? "0 0 6px 2px rgba(255,170,80,0.75), inset 0 -1px 1px rgba(0,0,0,0.3)"
+                : "inset 0 1px 2px rgba(0,0,0,0.8)",
+            }}
           />
+        </div>
+
+        {/* Fader-ul de volum */}
+        <div className="flex flex-col items-center gap-1.5">
+          <div className="flex items-center gap-3">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" style={{ opacity: 0.8 }}>
+              <path d="M11 5 6 9H2v6h4l5 4V5z" fill="#d9bf8a" />
+            </svg>
+            <input
+              type="range"
+              min={0}
+              max={1}
+              step={0.01}
+              value={volum}
+              onChange={(e) => setVolum(Number(e.target.value))}
+              aria-label="Volum"
+              className="fader-alama w-40"
+              style={{ "--umplut": `${volum * 100}%` } as React.CSSProperties}
+            />
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" style={{ opacity: 0.8 }}>
+              <path d="M11 5 6 9H2v6h4l5 4V5z" fill="#d9bf8a" />
+              <path
+                d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"
+                fill="none"
+                stroke="#d9bf8a"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
+            </svg>
+          </div>
+          {/* Etichetă „gravată” în lemn, ca la aparatele hi-fi */}
+          <span
+            className="text-[9px] font-semibold tracking-[0.3em]"
+            style={{ color: "rgba(244,238,225,0.45)", textShadow: "0 1px 0 rgba(0,0,0,0.6)" }}
+          >
+            VOLUM
+          </span>
         </div>
       </div>
     </div>

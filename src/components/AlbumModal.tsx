@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { preiaDetaliiAlbum, type Album } from "@/lib/albums";
 import { useColectie } from "@/store/colectie";
 import DatePersonale from "@/components/DatePersonale";
+import DiscVinil from "@/components/DiscVinil";
 
 type AlbumModalProps = {
   album: Album;
@@ -90,39 +91,16 @@ export default function AlbumModal({ album, onClose }: AlbumModalProps) {
               className="w-40 h-40 rounded-lg object-cover flex-shrink-0"
             />
 
+            {/* Discul: îl tragi pe pick-up ca să-l asculți */}
             <div
               draggable
               onDragStart={(e) => {
                 e.dataTransfer.setData("text/plain", album.id);
                 e.dataTransfer.setDragImage(e.currentTarget, 80, 80);
               }}
-              className="relative w-40 h-40 rounded-full flex-shrink-0 cursor-grab active:cursor-grabbing overflow-hidden transition-transform duration-200 hover:scale-105"
-              style={{ background: "#17140f" }}
+              className="w-40 h-40 rounded-full flex-shrink-0 cursor-grab active:cursor-grabbing transition-transform duration-200 hover:scale-105"
             >
-              <img
-                src={album.coverUrl}
-                alt=""
-                draggable={false}
-                className="absolute rounded-full object-cover"
-                style={{
-                  left: "50%",
-                  top: "50%",
-                  width: "42%",
-                  height: "42%",
-                  transform: "translate(-50%, -50%)",
-                }}
-              />
-              <div
-                className="absolute rounded-full"
-                style={{
-                  left: "50%",
-                  top: "50%",
-                  width: "6%",
-                  height: "6%",
-                  transform: "translate(-50%, -50%)",
-                  background: "#231a10",
-                }}
-              />
+              <DiscVinil coverUrl={album.coverUrl} titlu={album.titlu} />
             </div>
           </div>
 
