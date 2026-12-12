@@ -22,6 +22,12 @@ body {
   color: var(--foreground);
 }
 
+/* Bare de scroll subțiri, în tonurile aplicației (în loc de cele gri ale sistemului) */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #b89a74 transparent;
+}
+
 @keyframes spin {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }

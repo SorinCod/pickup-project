@@ -1,18 +1,26 @@
 import type { CSSProperties } from "react";
 
-// Texturi de lemn făcute doar din CSS (gradiente), folosite la bibliotecă și rafturi.
-// Le ținem într-un singur loc, ca toate rafturile să arate la fel.
+// Texturile de lemn folosite la bibliotecă și rafturi: o fotografie reală pentru perete
+// și gradiente CSS pentru scânduri. Le ținem într-un singur loc, ca toate rafturile să arate la fel.
 
-// Peretele din spate al bibliotecii: lemn închis, cu fibra pe verticală.
+// Peretele din spate al bibliotecii: fotografie de stejar (Poly Haven, CC0),
+// „băițuită” în CSS spre un maro cald și închis, ca textul crem să rămână lizibil.
 export const PERETE_LEMN: CSSProperties = {
+  // Culoarea de rezervă: se vede cât timp se încarcă imaginea (sau dacă lipsește).
   backgroundColor: "#3f2616",
   backgroundImage: [
-    // fibra lemnului: dungi fine, neregulate
-    "repeating-linear-gradient(90deg, rgba(255,255,255,0.025) 0px, rgba(255,255,255,0.025) 2px, transparent 2px, transparent 9px)",
-    "repeating-linear-gradient(90deg, rgba(0,0,0,0.06) 0px, rgba(0,0,0,0.06) 1px, transparent 1px, transparent 23px)",
-    // lumină caldă de sus, umbră jos
-    "linear-gradient(180deg, rgba(255,214,160,0.08) 0%, rgba(0,0,0,0.25) 100%)",
+    // 1. sus: lumină caldă de sus, umbră jos
+    "linear-gradient(180deg, rgba(255,214,160,0.10) 0%, rgba(0,0,0,0.30) 100%)",
+    // 2. „baițul”: o culoare plină, amestecată prin multiply cu fotografia de dedesubt
+    "linear-gradient(#6b3d1f, #6b3d1f)",
+    // 3. jos: fotografia de lemn
+    'url("/texturi/lemn-perete.webp")',
   ].join(", "),
+  // Câte o valoare pentru fiecare strat, în aceeași ordine.
+  backgroundSize: "auto, auto, 768px",
+  backgroundRepeat: "no-repeat, no-repeat, repeat",
+  // Cum se amestecă fiecare strat cu ce e sub el: baițul întunecă lemnul păstrându-i fibra.
+  backgroundBlendMode: "normal, multiply, normal",
   boxShadow: "inset 0 0 40px rgba(0,0,0,0.45), 0 18px 40px -18px rgba(50,32,18,0.55)",
 };
 
